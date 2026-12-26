@@ -1,0 +1,7 @@
+# CV source and LaTeX build files stay local; only cv.pdf is published
+cv/*
+!cv/cv.pdf
+
+.DS_Store
+.claude/
+.vscode/

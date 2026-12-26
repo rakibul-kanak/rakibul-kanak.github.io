@@ -1,0 +1,136 @@
+/* Optional Hyprland-style look. Off by default; nerd.js sets data-mode="nerd" on <html>. */
+/* Light: white tiles in the presentation-guideline style (colours come from style.css). Dark: Catppuccin Mocha. */
+
+#nerd { margin-left: .4rem; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.bar-right, .shell-only { display: none; }
+
+/* Narrow screens keep the normal look. */
+@media (max-width: 50rem) {
+  #nerd { display: none; }
+}
+
+@media screen and (min-width: 50.01rem) {
+  :root[data-mode="nerd"] {
+    --mono: "JetBrainsMono Nerd Font", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    --desk: #e8eaee; --tile: #ffffff; --shadow: rgba(0, 32, 96, .12);
+    --active: #002060; --on-active: #ffffff; --prompt: #8c1d40; --art: #8c1d40;
+    --page-font: 16px/1.55 Arial, "Liberation Sans", Helvetica, sans-serif; --rule: 1.5px solid var(--head); --blobs: none;
+    scroll-padding-top: 4rem; scroll-behavior: smooth;
+  }
+  :root[data-mode="nerd"][data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #1e1e2e; --text: #cdd6f4; --muted: #a6adc8; --line: #45475a; --control: #7f849c;
+    --head: #cdd6f4; --key: #f5c2e7; --link: #89b4fa; --hi: 249, 226, 175; --hi-max: .32;
+    --spin: #cba6f7, #89b4fa, #94e2d5, #f5c2e7, #cba6f7;
+    --desk: #11111b; --tile: rgba(30, 30, 46, .84); --shadow: rgba(0, 0, 0, .4);
+    --active: #cba6f7; --on-active: #11111b; --prompt: #a6e3a1; --art: #cba6f7;
+    --page-font: 15px/1.6 var(--mono); --rule: 1px solid var(--line); --blobs: block;
+  }
+  [data-mode="nerd"] body {
+    min-height: 100vh; border-top: 0; box-shadow: none;
+    font: var(--page-font);
+    background: var(--desk);
+  }
+  /* Moving background, dark only: two layers of soft colour drifting at different speeds.
+     --sync (set in nerd.js) keeps them in step from page to page. */
+  [data-mode="nerd"] body::before, [data-mode="nerd"] body::after {
+    content: ""; display: var(--blobs); position: fixed; z-index: -1; inset: -35%; pointer-events: none; will-change: transform;
+  }
+  [data-mode="nerd"] body::before {
+    background: radial-gradient(circle at 32% 35%, #7c4fc4, transparent 28%), radial-gradient(circle at 70% 68%, #2f6fc0, transparent 30%);
+    animation: nerd-drift-a 24s ease-in-out var(--sync, 0s) infinite alternate;
+  }
+  [data-mode="nerd"] body::after {
+    background: radial-gradient(circle at 68% 32%, rgba(214, 84, 150, .6), transparent 24%), radial-gradient(circle at 34% 70%, rgba(40, 160, 150, .6), transparent 26%);
+    animation: nerd-drift-b 32s ease-in-out var(--sync, 0s) infinite alternate;
+  }
+  [data-mode="nerd"] .page { grid-template-columns: 17rem minmax(0, 1fr); gap: 14px; max-width: 84rem; padding: 4rem 14px 14px; overflow-x: clip; }
+  [data-mode="nerd"] main { display: grid; gap: 14px; align-content: start; }
+  [data-mode="nerd"] section + section { margin-top: 0; }
+
+  /* Windows */
+  [data-mode="nerd"] header, [data-mode="nerd"] section {
+    min-width: 0; padding: 1.3rem 1.5rem;
+    border: 2px solid var(--line); border-radius: 10px;
+    background: var(--tile); box-shadow: 0 8px 24px var(--shadow);
+    transition: transform .35s var(--ease), box-shadow .35s;
+  }
+  [data-mode="nerd"] section { position: relative; animation: nerd-window .55s var(--ease) backwards; }
+  [data-mode="nerd"] section:nth-of-type(2) { animation-delay: .07s; }
+  [data-mode="nerd"] section:nth-of-type(3) { animation-delay: .14s; }
+  [data-mode="nerd"] section:nth-of-type(4) { animation-delay: .21s; }
+  [data-mode="nerd"] header { top: 4rem; }
+  [data-mode="nerd"] header:hover, [data-mode="nerd"] section:hover { transform: translateY(-3px); box-shadow: 0 14px 34px var(--shadow); }
+  /* Rotating gradient border, faded in on the active window */
+  [data-mode="nerd"] header::after, [data-mode="nerd"] section::after {
+    content: ""; position: absolute; inset: -2px; padding: 2px; border-radius: 10px; pointer-events: none;
+    background: conic-gradient(from var(--angle), var(--spin));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: 0; transition: opacity .35s;
+    animation: spin-border 5s linear infinite;
+  }
+  [data-mode="nerd"] header:hover::after, [data-mode="nerd"] section:hover::after, [data-mode="nerd"] .shell:focus-within::after { opacity: 1; }
+  [data-mode="nerd"] h1, [data-mode="nerd"] .name { font-size: 1.35rem; }
+  [data-mode="nerd"] section > h2, [data-mode="nerd"] section > .title { font-size: 1.1rem; }
+  [data-mode="nerd"] section > h2::before, [data-mode="nerd"] section > .title::before { content: "~ \276F " / ""; font-family: var(--mono); color: var(--prompt); }
+  [data-mode="nerd"] .links { font-size: .9rem; }
+  [data-mode="nerd"] .logo { display: none; }
+
+  /* Research: only the hovered project lifts, not the tile around it */
+  [data-mode="nerd"] section.research:hover { transform: none; }
+  [data-mode="nerd"] section.research:hover::after { opacity: 0; }
+
+  /* Bar: the page menu becomes the workspaces */
+  [data-mode="nerd"] nav {
+    position: fixed; z-index: 5; top: 8px; left: 14px; right: 14px;
+    counter-reset: ws; flex-wrap: nowrap; gap: 4px; margin: 0; padding: 5px;
+    background: var(--bg); border-radius: 10px; box-shadow: 0 4px 14px var(--shadow); font: .85rem/1.6 var(--mono);
+  }
+  [data-mode="nerd"] section > h2, [data-mode="nerd"] section > .title { border-bottom: var(--rule); }
+  [data-mode="nerd"] nav a { counter-increment: ws; padding: .2rem .7rem; border: 0; border-radius: 7px; transition: background .25s, color .25s; }
+  [data-mode="nerd"] nav a:not([aria-current]):hover { background: var(--line); }
+  [data-mode="nerd"] nav a::before { content: counter(ws) " "; opacity: .7; }
+  [data-mode="nerd"] nav a[aria-current] { background: var(--active); color: var(--on-active); }
+  [data-mode="nerd"] .bar-right { position: fixed; z-index: 6; top: 8px; right: 22px; height: 2.4rem; display: flex; align-items: center; font: .85rem/1.6 var(--mono); }
+
+  /* The About section as a terminal */
+  [data-mode="nerd"] .shell { font: .9rem/1.65 var(--mono); cursor: text; }
+  [data-mode="nerd"] .shell h2 { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); } /* still read by screen readers */
+  [data-mode="nerd"] .shell-only { display: block; }
+  [data-mode="nerd"] .shell-cmd { margin-bottom: .7rem; color: var(--prompt); font-weight: 700; }
+  [data-mode="nerd"] .printing .shell-cmd::after { content: "\2588"; animation: nerd-blink 1s steps(1) infinite; }
+  [data-mode="nerd"] .shell :empty:not(input) { padding: 0; }
+  [data-mode="nerd"] .cleared > p, [data-mode="nerd"] .cleared > .shell-cmd, [data-mode="nerd"] .printing .shell-line { display: none; }
+  .shell-log { max-height: 20rem; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .shell-art { color: var(--art); }
+  [data-mode="nerd"] .shell-line { display: flex; gap: .6rem; }
+  .shell-line span { color: var(--prompt); font-weight: 700; }
+  .shell-line input { flex: 1; min-width: 0; font: inherit; color: inherit; background: none; border: 0; outline: 0; padding: 0; caret-color: var(--art); }
+}
+/* Same dark values when the system is dark and no choice is saved */
+@media screen and (min-width: 50.01rem) and (prefers-color-scheme: dark) {
+  :root[data-mode="nerd"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #1e1e2e; --text: #cdd6f4; --muted: #a6adc8; --line: #45475a; --control: #7f849c;
+    --head: #cdd6f4; --key: #f5c2e7; --link: #89b4fa; --hi: 249, 226, 175; --hi-max: .32;
+    --spin: #cba6f7, #89b4fa, #94e2d5, #f5c2e7, #cba6f7;
+    --desk: #11111b; --tile: rgba(30, 30, 46, .84); --shadow: rgba(0, 0, 0, .4);
+    --active: #cba6f7; --on-active: #11111b; --prompt: #a6e3a1; --art: #cba6f7;
+    --page-font: 15px/1.6 var(--mono); --rule: 1px solid var(--line); --blobs: block;
+  }
+}
+@media (min-width: 75rem) {
+  /* Home: News and Awards tile side by side */
+  [data-mode="nerd"] body:not(.subpage) main { grid-template-columns: 3fr 2fr; }
+  [data-mode="nerd"] body:not(.subpage) section:nth-of-type(-n+2) { grid-column: 1 / -1; }
+}
+@keyframes nerd-blink { 50% { opacity: 0; } }
+@keyframes nerd-window { from { opacity: 0; transform: translateX(var(--from, 60px)) scale(.97); } }
+@keyframes nerd-drift-a { from { transform: translate(-9%, -7%) rotate(0deg); } to { transform: translate(9%, 8%) rotate(35deg); } }
+@keyframes nerd-drift-b { from { transform: translate(8%, -8%) rotate(0deg); } to { transform: translate(-9%, 7%) rotate(-40deg); } }
+@media (prefers-reduced-motion: reduce) {
+  :root[data-mode="nerd"] { scroll-behavior: auto; }
+  [data-mode="nerd"] *, [data-mode="nerd"] *::before, [data-mode="nerd"] *::after { animation: none !important; transition: none !important; }
+}
